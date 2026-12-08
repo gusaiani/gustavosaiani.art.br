@@ -7,6 +7,7 @@ const S3_BASE = "https://s3-sa-east-1.amazonaws.com/gustavosaiani.com";
 const ZOOM = 2.5;
 const LENS_SIZE = 320;
 const TOUCH_QUERY = "(hover: none) and (pointer: coarse)";
+const PORTRAIT_QUERY = `${TOUCH_QUERY} and (orientation: portrait)`;
 
 const visible = images.data
   .filter(img => img.visible)
@@ -32,6 +33,9 @@ function PaintingPage() {
   const { slug } = useParams();
   const history = useHistory();
   const isTouch = useMediaQuery(TOUCH_QUERY);
+  // Phones held upright: caption and prev/next links are locked to the
+  // bottom and the painting is centered in the space above them.
+  const isLocked = useMediaQuery(PORTRAIT_QUERY);
   const image = images.data.find(img => img.slug === slug);
   const imgRef = useRef(null);
   const [lens, setLens] = useState({ active: false, x: 0, y: 0, bgX: 0, bgY: 0 });
@@ -102,20 +106,29 @@ function PaintingPage() {
   const largeSrc = largeSrcFor(image);
 
   return (
-    <div className={isTouch ? "painting-page painting-page--touch" : "painting-page"}>
+    <div
+      className={[
+        "painting-page",
+        isTouch && "painting-page--touch",
+        isLocked && "painting-page--locked",
+      ].filter(Boolean).join(" ")}
+    >
       <header className="painting-header">
         <Link to="/" className="back-link">Gustavo Saiani</Link>
       </header>
 
       <div className="painting-container">
         {isTouch ? (
-          <SwipeStage
-            prev={prev}
-            current={image}
-            next={next}
-            srcFor={largeSrcFor}
-            onNavigate={navigateTo}
-          />
+          <div className="swipe-slot">
+            <SwipeStage
+              prev={prev}
+              current={image}
+              next={next}
+              srcFor={largeSrcFor}
+              onNavigate={navigateTo}
+              fillParent={isLocked}
+            />
+          </div>
         ) : (
           <div
             className="painting-img-wrapper"

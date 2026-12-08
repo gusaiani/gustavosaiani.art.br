@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 
 // Touch-device painting viewer. The current painting sits in the middle and a
 // narrow strip of the previous and next paintings shows at the screen edges.
@@ -17,6 +17,7 @@ const DISTANCE_THRESHOLD = 0.2; // fraction of viewport width
 const VELOCITY_THRESHOLD = 0.35; // px/ms
 const AXIS_LOCK = 8; // px of movement before deciding horizontal vs vertical
 const VERTICAL_CHROME = 200; // header, caption and nav below the image
+const SLOT_MARGIN = 16; // breathing room above and below when filling a slot
 
 function useViewport() {
   const read = () => ({
@@ -42,8 +43,35 @@ function useViewport() {
   return vp;
 }
 
-function SwipeStage({ prev, current, next, srcFor, onNavigate }) {
+// Height of the element the stage sits in. Used when the page locks the
+// caption to the bottom and the painting fills the space left between it and
+// the header (fillParent). That slot is sized by flexbox, not by the stage,
+// so measuring it cannot feed back into the stage's own height.
+function useParentHeight(ref, enabled) {
+  const [height, setHeight] = useState(null);
+  useLayoutEffect(() => {
+    const parent = enabled && ref.current && ref.current.parentElement;
+    if (!parent) {
+      setHeight(null);
+      return;
+    }
+    const measure = () => setHeight(parent.clientHeight);
+    measure();
+    if (!window.ResizeObserver) {
+      window.addEventListener("resize", measure);
+      return () => window.removeEventListener("resize", measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(parent);
+    return () => ro.disconnect();
+  }, [ref, enabled]);
+  return height;
+}
+
+function SwipeStage({ prev, current, next, srcFor, onNavigate, fillParent = false }) {
   const vp = useViewport();
+  const stageRef = useRef(null);
+  const slotH = useParentHeight(stageRef, fillParent);
   const [ratios, setRatios] = useState({});
   const [offset, setOffset] = useState({ dx: 0, animating: false });
   const gesture = useRef(null);
@@ -57,7 +85,7 @@ function SwipeStage({ prev, current, next, srcFor, onNavigate }) {
   const ratioOf = img => ratios[img.slug] || img.width / img.height;
 
   const maxW = Math.max(vp.w - 2 * (PEEK + GAP), 100);
-  const maxH = Math.max(vp.h - VERTICAL_CHROME, 200);
+  const maxH = slotH ? Math.max(slotH - SLOT_MARGIN, 100) : Math.max(vp.h - VERTICAL_CHROME, 200);
   const sizeOf = img => {
     const r = ratioOf(img);
     const w = Math.min(maxW, maxH * r);
@@ -171,6 +199,7 @@ function SwipeStage({ prev, current, next, srcFor, onNavigate }) {
 
   return (
     <div
+      ref={stageRef}
       className="swipe-stage"
       style={{
         height: stageH,

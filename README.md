@@ -13,6 +13,15 @@ On phones and tablets a painting page shows the current work in the middle and a
 - The works two steps away in each direction are preloaded, so the new strip is ready after a swipe.
 - Touch devices are detected with `(hover: none) and (pointer: coarse)`. Those devices get the swipe stage; mouse devices keep the magnifier.
 
+### Locked caption in portrait
+
+On touch devices held upright (`(orientation: portrait)` added to the touch query), the page is exactly one screen tall and does not scroll. The header sits at the top, the caption (title, year, material, size) and the "← / →" links are locked to the bottom, and the painting is centered in the space between them.
+
+- `.painting-page--locked` makes the page a flex column of height `100svh`. `svh` is the viewport with the browser toolbars showing, so the bottom links never hide behind Safari's toolbar.
+- `.swipe-slot` takes the remaining height. `SwipeStage` gets `fillParent`, measures that slot with a `ResizeObserver` and sizes the paintings to fit it, minus 16px of breathing room. The slot is sized by flexbox, not by its content, so the measurement cannot loop.
+- The bottom padding respects `env(safe-area-inset-bottom)` for phones with a home indicator.
+- In landscape the page keeps the scrolling layout, with the caption below the painting.
+
 ### Testing locally
 
 Run `yarn start`, open a painting in Chrome DevTools device mode (any phone preset), reload so the touch media query applies, and drag horizontally. On a real phone, open `http://<your-LAN-IP>:3000/work/gut`.
