@@ -1,5 +1,22 @@
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 
+## Swipe navigation on touch devices
+
+On phones and tablets a painting page shows the current work in the middle and a narrow strip (about 20px) of the previous and next works at the screen edges. Swiping left or right anywhere on the page moves to the neighbor. The sequence loops: the first work's previous is the last one, and the "← / →" text links follow the same order on every device.
+
+### How it works
+
+- `src/SwipeStage.js` renders the three works side by side with a fixed gap and translates them with the finger. Releasing past 20% of the screen width, or with a quick flick, slides the neighbor to the center and then calls `history.push`. Shorter swipes snap back.
+- The layout is rigid, so where the animation ends is exactly where the next page draws the paintings. The route change is invisible, and the incoming image keeps its DOM node (keyed by slug), so it does not reload.
+- Painting sizes come from the catalogued cm dimensions until the file loads, then from the image's real aspect ratio. The stage height interpolates between the current and incoming painting during the drag.
+- The gesture locks to an axis after 8px. Vertical drags scroll the page as usual and pinch zoom is left to the browser (`touch-action: pan-y pinch-zoom`).
+- The works two steps away in each direction are preloaded, so the new strip is ready after a swipe.
+- Touch devices are detected with `(hover: none) and (pointer: coarse)`. Those devices get the swipe stage; mouse devices keep the magnifier.
+
+### Testing locally
+
+Run `yarn start`, open a painting in Chrome DevTools device mode (any phone preset), reload so the touch media query applies, and drag horizontally. On a real phone, open `http://<your-LAN-IP>:3000/work/gut`.
+
 ## Metadata, link previews and Open Graph images
 
 The site is a client-side React app, and link crawlers (WhatsApp, iMessage, Slack, X, Google) do not run JavaScript. To give every page its own title, description and preview image, metadata is generated as static HTML at build time.

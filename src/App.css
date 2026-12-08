@@ -170,3 +170,33 @@
     gap: 16px;
   }
 }
+
+/* ── Swipe stage (touch devices) ── */
+
+.swipe-stage {
+  position: relative;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* Vertical scroll and pinch stay with the browser; horizontal is ours. */
+.painting-page--touch {
+  touch-action: pan-y pinch-zoom;
+}
+
+.swipe-track {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.swipe-slide {
+  position: absolute;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
