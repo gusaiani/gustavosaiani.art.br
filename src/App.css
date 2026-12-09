@@ -119,9 +119,12 @@
   font-size: 18px;
 }
 
+/* Two equal halves with a gap in the middle. Long names truncate with an
+   ellipsis on one line; the arrow always stays visible. */
 .painting-nav {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 24px;
   width: 100%;
   max-width: 600px;
   margin-top: 40px;
@@ -129,8 +132,27 @@
 }
 
 .nav-link {
+  display: flex;
+  gap: 0.3em;
+  min-width: 0;
+  white-space: nowrap;
   color: #888;
   transition: color 0.2s;
+}
+
+.nav-link--next {
+  grid-column: 2;
+  justify-content: flex-end;
+}
+
+.nav-arrow {
+  flex: none;
+}
+
+.nav-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-link:hover {
