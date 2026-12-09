@@ -169,12 +169,18 @@ function PaintingPage() {
 
         <nav className="painting-nav">
           {prev ? (
-            <Link to={`/work/${prev.slug}`} className="nav-link">← {prev.name}</Link>
+            <Link to={`/work/${prev.slug}`} className="nav-link nav-link--prev" title={prev.name}>
+              <span className="nav-arrow">←</span>
+              <span className="nav-name">{prev.name}</span>
+            </Link>
           ) : (
             <span />
           )}
           {next ? (
-            <Link to={`/work/${next.slug}`} className="nav-link">{next.name} →</Link>
+            <Link to={`/work/${next.slug}`} className="nav-link nav-link--next" title={next.name}>
+              <span className="nav-name">{next.name}</span>
+              <span className="nav-arrow">→</span>
+            </Link>
           ) : (
             <span />
           )}

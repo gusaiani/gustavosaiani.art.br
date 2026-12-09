@@ -21,6 +21,7 @@ On touch devices held upright (`(orientation: portrait)` added to the touch quer
 - `.swipe-slot` takes the remaining height. `SwipeStage` gets `fillParent`, measures that slot with a `ResizeObserver` and sizes the paintings to fit it, minus 16px of breathing room. The slot is sized by flexbox, not by its content, so the measurement cannot loop.
 - The bottom padding respects `env(safe-area-inset-bottom)` for phones with a home indicator.
 - In landscape the page keeps the scrolling layout, with the caption below the painting.
+- The "← / →" links (on every device) split the row into two equal halves with a gap between them. A long name is cut to one line with an ellipsis, the arrow always stays visible, and the full name shows on hover (`title`).
 
 ### Testing locally
 
